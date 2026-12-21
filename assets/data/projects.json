@@ -1,0 +1,57 @@
+[
+  {
+    "id": "nebula-analytics",
+    "title": "Nebula Analytics",
+    "year": "2026",
+    "category": "Product",
+    "monogram": "N",
+    "featured": true,
+    "description": "Dashboard analitik real-time dengan visualisasi data yang ringan dan responsif.",
+    "details": "Dashboard analitik real-time untuk membaca ribuan metrik tanpa kehilangan konteks. Fokus pada performa render chart, hierarki informasi yang jelas, dan pengalaman yang tetap mulus di perangkat menengah.",
+    "tags": ["Next.js", "TypeScript", "D3"]
+  },
+  {
+    "id": "atlas-commerce",
+    "title": "Atlas Commerce",
+    "year": "2025",
+    "category": "Product",
+    "monogram": "A",
+    "featured": false,
+    "description": "Storefront modern dengan checkout cepat, animasi halus, dan integrasi pembayaran.",
+    "details": "Storefront untuk brand kecil: katalog cepat, checkout satu halaman, dan integrasi pembayaran. Animasi dipakai seperlunya untuk memandu perhatian, bukan mengalihkannya.",
+    "tags": ["React", "Stripe", "Tailwind"]
+  },
+  {
+    "id": "rune-notes",
+    "title": "Rune Notes",
+    "year": "2025",
+    "category": "Tools",
+    "monogram": "R",
+    "featured": false,
+    "description": "Aplikasi catatan markdown yang menyimpan data secara lokal dan bisa dipakai offline.",
+    "details": "Editor markdown minimalis dengan penyimpanan lokal dan mode offline penuh. Dibuat untuk menulis cepat tanpa distraksi, dengan pencarian instan dan ekspor yang bersih.",
+    "tags": ["Svelte", "IndexedDB", "PWA"]
+  },
+  {
+    "id": "pulse-monitor",
+    "title": "Pulse Monitor",
+    "year": "2024",
+    "category": "Tools",
+    "monogram": "P",
+    "featured": false,
+    "description": "Alat pemantauan API dengan grafik uptime, notifikasi, dan halaman status publik.",
+    "details": "Pemantauan endpoint API dengan grafik uptime, notifikasi saat terjadi kegagalan, dan halaman status publik yang bisa dibagikan ke pengguna.",
+    "tags": ["Node.js", "Postgres", "WebSocket"]
+  },
+  {
+    "id": "halo-chat",
+    "title": "Halo Chat",
+    "year": "2024",
+    "category": "Experiment",
+    "monogram": "H",
+    "featured": false,
+    "description": "Ruang obrolan ringan dengan pesan real-time, presence, dan riwayat percakapan.",
+    "details": "Eksperimen ruang obrolan real-time: presence, riwayat pesan, dan antarmuka yang sengaja dibuat tenang agar percakapan menjadi fokus utama.",
+    "tags": ["Socket.io", "Redis", "Next.js"]
+  }
+]

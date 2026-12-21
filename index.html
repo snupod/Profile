@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Snupod — Creative Developer &amp; Portofolio</title>
+  <meta name="description" content="Portofolio Snupod: kumpulan aplikasi dan proyek web yang dirancang serta dibangun dengan detail, performa, dan pengalaman yang hidup." />
+  <meta name="author" content="Snupod" />
+  <meta name="theme-color" content="#07080a" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Snupod — Creative Developer" />
+  <meta property="og:description" content="Kumpulan aplikasi dan proyek web yang dirancang serta dibangun dengan detail." />
+  <meta property="og:locale" content="id_ID" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="./" aria-label="Snupod, beranda">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 3 29 16 16 29 3 16Z" stroke="currentColor" stroke-width="1.3" opacity=".85"/>
+          <path d="M16 9.5 22.5 16 16 22.5 9.5 16Z" fill="currentColor"/>
+        </svg>
+        <span>snupod<span class="brand-dot">.</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link" href="proyek">Proyek</a>
+        <a class="nav-link" href="tentang">Tentang</a>
+        <a class="nav-link" href="kontak">Kontak</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm" href="kontak">Ayo Kolaborasi</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <span class="hero-word" aria-hidden="true">SNUPOD</span>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="badge reveal" style="--delay: 0"><span class="badge-dot"></span>Terbuka untuk kolaborasi</span>
+
+          <h1 aria-label="Antarmuka yang terasa hidup.">
+            <span class="line"><span class="line-inner">Antarmuka</span></span>
+            <span class="line"><span class="line-inner">yang terasa</span></span>
+            <span class="line"><span class="line-inner"><span class="hero-rotator grad-text is-in" id="hero-rotator">hidup.</span></span></span>
+          </h1>
+
+          <p class="hero-lede reveal" style="--delay: 2">Saya merancang dan membangun aplikasi web &mdash; dari arsitektur, antarmuka, sampai detail animasinya. Kumpulan karyanya bisa kamu jelajahi di halaman Proyek.</p>
+
+          <div class="hero-actions reveal" style="--delay: 3">
+            <a class="btn btn-primary" href="proyek">Jelajahi Proyek <span class="btn-arrow" aria-hidden="true">&darr;</span></a>
+            <a class="btn btn-ghost" href="kontak">Hubungi Saya</a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orb"></div>
+          <canvas id="scene"></canvas>
+        </div>
+
+        <div class="hero-foot reveal" style="--delay: 4">
+          <div class="hero-meta">
+            <span>Creative Developer</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span>Indonesia</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span class="live-clock" id="live-clock">--:-- WIB</span>
+          </div>
+          <button class="scroll-hint" type="button" data-scroll="proyek-preview" aria-label="Gulir ke bagian proyek">
+            <span>Gulir</span>
+            <span class="scroll-line" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Interface Design</span><span class="star">&#10022;</span>
+          <span class="is-outline">Creative Development</span><span class="star">&#10022;</span>
+          <span>WebGL</span><span class="star">&#10022;</span>
+          <span class="is-outline">Design Systems</span><span class="star">&#10022;</span>
+        </div>
+        <div class="marquee-group">
+          <span>Interface Design</span><span class="star">&#10022;</span>
+          <span class="is-outline">Creative Development</span><span class="star">&#10022;</span>
+          <span>WebGL</span><span class="star">&#10022;</span>
+          <span class="is-outline">Design Systems</span><span class="star">&#10022;</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section container home-block" id="proyek-preview">
+      <div class="home-head">
+        <span class="eyebrow reveal">01 / Proyek</span>
+        <a class="home-more reveal" href="proyek">Semua proyek <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <h2 class="home-title reveal">Karya terpilih</h2>
+      <div class="home-grid" id="home-projects"></div>
+    </section>
+
+    <section class="section container home-block" id="tentang-preview">
+      <div class="home-head">
+        <span class="eyebrow reveal">02 / Tentang</span>
+        <a class="home-more reveal" href="tentang">Selengkapnya <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="home-about">
+        <p class="about-statement reveal">Saya <strong>Snupod</strong> &mdash; developer di persimpangan antara desain dan rekayasa. Saya membangun antarmuka yang <span class="about-em">cepat, aksesibel, dan punya karakter</span>.</p>
+        <div class="stats reveal">
+          <div class="stat">
+            <span class="stat-num" data-count="4" data-suffix="+">04+</span>
+            <span class="stat-label">Tahun berkarya</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-count="20" data-suffix="+">20+</span>
+            <span class="stat-label">Proyek dirilis</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-count="12" data-suffix="+">12+</span>
+            <span class="stat-label">Klien &amp; tim</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container home-block home-cta" id="kontak-preview">
+      <div class="home-head">
+        <span class="eyebrow reveal">03 / Kontak</span>
+        <a class="home-more reveal" href="kontak">Halaman kontak <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <h2 class="home-contact-title reveal">Punya ide?<br /><span class="grad-text">Mari kita bangun.</span></h2>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="kontak">Mulai Percakapan <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn-ghost" href="mailto:hello@snupod.dev">hello@snupod.dev</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-word" aria-hidden="true">SNUPOD</div>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year">2026</span> Snupod. Dirancang &amp; dibangun sendiri.</p>
+      <button class="footer-link" type="button" data-scroll="top">Kembali ke atas &uarr;</button>
+    </div>
+  </footer>
+
+  <script defer src="assets/js/vercel.js"></script>
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proyek — Snupod</title>
+  <meta name="description" content="Kumpulan aplikasi, tools, dan eksperimen yang dirancang dan dibangun oleh Snupod." />
+  <meta name="author" content="Snupod" />
+  <meta name="theme-color" content="#07080a" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Proyek — Snupod" />
+  <meta property="og:description" content="Aplikasi, tools, dan eksperimen yang dirancang dan dibangun oleh Snupod." />
+  <meta property="og:locale" content="id_ID" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="./" aria-label="Snupod, beranda">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 3 29 16 16 29 3 16Z" stroke="currentColor" stroke-width="1.3" opacity=".85"/>
+          <path d="M16 9.5 22.5 16 16 22.5 9.5 16Z" fill="currentColor"/>
+        </svg>
+        <span>snupod<span class="brand-dot">.</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link" href="proyek" aria-current="page">Proyek</a>
+        <a class="nav-link" href="tentang">Tentang</a>
+        <a class="nav-link" href="kontak">Kontak</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm" href="kontak">Ayo Kolaborasi</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="page-head container">
+      <span class="eyebrow reveal">01 / Karya</span>
+      <h1 class="reveal">Aplikasi &amp; proyek terpilih</h1>
+      <p class="page-sub reveal">Kumpulan aplikasi yang bisa langsung dicoba. Setiap kartu membuka detail dan tautan versi live-nya.</p>
+    </section>
+
+    <section class="container page-body" aria-label="Daftar proyek">
+      <div class="project-toolbar">
+        <div class="filter-chips" id="project-filters" role="group" aria-label="Filter proyek"></div>
+        <span class="project-count" aria-live="polite"><strong id="project-count">05</strong> proyek</span>
+      </div>
+
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-word" aria-hidden="true">SNUPOD</div>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year">2026</span> Snupod. Dirancang &amp; dibangun sendiri.</p>
+      <button class="footer-link" type="button" data-scroll="top">Kembali ke atas &uarr;</button>
+    </div>
+  </footer>
+
+  <div class="project-modal" id="project-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <aside class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+      <button class="modal-close" type="button" data-close aria-label="Tutup detail proyek">&times;</button>
+      <span class="modal-eyebrow" id="modal-meta"></span>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-desc" id="modal-desc"></p>
+      <ul class="chips modal-tags" id="modal-tags"></ul>
+      <div class="modal-actions">
+        <a class="btn btn-primary" id="modal-link" target="_blank" rel="noopener noreferrer" hidden>Buka Aplikasi <span aria-hidden="true">&nearr;</span></a>
+        <span class="modal-note" id="modal-note" hidden>Tautan aplikasi segera hadir.</span>
+      </div>
+      <span class="modal-mono" id="modal-mono" aria-hidden="true"></span>
+    </aside>
+  </div>
+
+  <script defer src="assets/js/vercel.js"></script>
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
