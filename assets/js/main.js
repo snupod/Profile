@@ -2,6 +2,7 @@
    Snupod Portfolio — main.js
    --------------------------------------------------------------------------
    Data proyek ada di assets/data/projects.json.
+   Repositori GitHub diambil dari akun GITHUB_USER di bawah.
    Link kontak ada di array LINKS di bawah.
    ========================================================================== */
 
@@ -9,10 +10,14 @@ const LINKS = [
   { label: "Email", value: "hello@snupod.dev", url: "mailto:hello@snupod.dev" },
   // Isi url dengan tautan asli, mis. "https://github.com/username".
   // Baris tanpa url tidak akan ditampilkan (tidak ada placeholder "#").
-  { label: "GitHub", value: "@snupod", url: "" },
+  { label: "GitHub", value: "@snupod", url: "https://github.com/snupod" },
   { label: "LinkedIn", value: "in/snupod", url: "" },
   { label: "Instagram", value: "@snupod.build", url: "" },
 ];
+
+// Repositori GitHub yang ikut ditampilkan di halaman Proyek.
+const GITHUB_USER = "snupod";
+const GITHUB_REPO_LIMIT = 6;
 
 /* ==========================================================================
    Referensi DOM
@@ -22,6 +27,7 @@ const projectGrid = document.getElementById("project-grid");
 const homeProjects = document.getElementById("home-projects");
 const filterWrap = document.getElementById("project-filters");
 const projectCount = document.getElementById("project-count");
+const techMarquee = document.getElementById("tech-marquee");
 const linkList = document.getElementById("link-list");
 const yearEl = document.getElementById("year");
 
@@ -31,6 +37,8 @@ const modalTitle = document.getElementById("modal-title");
 const modalDesc = document.getElementById("modal-desc");
 const modalTags = document.getElementById("modal-tags");
 const modalLink = document.getElementById("modal-link");
+const modalLinkLabel = document.getElementById("modal-link-label");
+const modalRepo = document.getElementById("modal-repo");
 const modalNote = document.getElementById("modal-note");
 const modalMono = document.getElementById("modal-mono");
 const modalClose = modal ? modal.querySelector(".modal-close") : null;
@@ -86,11 +94,21 @@ async function loadProjects() {
   if (!projectGrid && !homeProjects) return;
 
   try {
-    const response = await fetch(new URL("../data/projects.json", import.meta.url));
+    const [response, githubProjects] = await Promise.all([
+      fetch(new URL("../data/projects.json", import.meta.url)),
+      loadGithubProjects(),
+    ]);
+
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     const data = await response.json();
-    projects = data.map((project, index) => ({ ...project, number: index + 1 }));
+
+    renderTechMarquee(data);
+
+    projects = [...data, ...githubProjects].map((project, index) => ({
+      ...project,
+      number: index + 1,
+    }));
 
     if (projectGrid) {
       renderFilters();
@@ -109,6 +127,71 @@ async function loadProjects() {
     }
     console.error("Gagal memuat projects.json:", error);
   }
+}
+
+// Ambil repositori publik dari GitHub API dan ubah ke format proyek.
+// Kalau API gagal (offline / kena rate limit), halaman tetap jalan dengan projects.json.
+async function loadGithubProjects() {
+  // GitHub hanya ditampilkan di halaman Proyek, bukan di beranda.
+  if (!projectGrid) return [];
+
+  try {
+    const response = await fetch(
+      `https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=100`
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const repos = await response.json();
+
+    return repos
+      .filter((repo) => !repo.fork && !repo.archived)
+      .slice(0, GITHUB_REPO_LIMIT)
+      .map((repo) => {
+        const year = repo.pushed_at ? String(new Date(repo.pushed_at).getFullYear()) : "";
+        const tags = [...new Set([repo.language, ...(repo.topics || [])].filter(Boolean))].slice(0, 4);
+
+        return {
+          id: `github-${repo.name.toLowerCase()}`,
+          title: repo.name,
+          year,
+          category: "GitHub",
+          monogram: repo.name.charAt(0).toUpperCase(),
+          featured: false,
+          description: repo.description || "Repositori publik di GitHub.",
+          details: repo.description
+            ? `${repo.description} Repositori ini terbuka di GitHub${repo.language ? `, dibuat dengan ${repo.language}` : ""}.`
+            : `Repositori publik${repo.language ? ` berisi ${repo.language}` : ""} yang bisa kamu jelajahi langsung di GitHub.`,
+          tags,
+          url: repo.homepage || repo.html_url,
+          linkLabel: repo.homepage ? "Buka Aplikasi" : "Buka Repositori",
+          repo: repo.html_url,
+          source: "github",
+        };
+      });
+  } catch (error) {
+    console.warn("Gagal memuat repositori GitHub:", error);
+    return [];
+  }
+}
+
+// Isi marquee teknologi dari tag unik projects.json.
+function renderTechMarquee(list) {
+  if (!techMarquee) return;
+
+  const techs = [...new Set(list.flatMap((project) => project.tags || []))];
+  if (techs.length < 2) return;
+
+  const group = techs
+    .map(
+      (tech, index) =>
+        `<span${index % 2 ? ' class="is-outline"' : ""}>${tech}</span><span class="star" aria-hidden="true">&#10022;</span>`
+    )
+    .join("");
+
+  techMarquee.innerHTML = `
+    <div class="marquee-group">${group}</div>
+    <div class="marquee-group" aria-hidden="true">${group}</div>
+  `;
 }
 
 function renderHomeProjects(list) {
@@ -343,14 +426,20 @@ function openModal(project) {
   modalTags.innerHTML = (project.tags || []).map((tag) => `<li>${tag}</li>`).join("");
   modalMono.textContent = project.monogram || project.title.charAt(0);
 
-  const hasLink = project.url && project.url !== "#";
+  const hasLink = Boolean(project.url && project.url !== "#");
+  const hasRepo = Boolean(project.repo && project.repo !== project.url);
+
   modalLink.hidden = !hasLink;
-  modalNote.hidden = hasLink;
+  if (modalRepo) modalRepo.hidden = !hasRepo;
+  modalNote.hidden = hasLink || hasRepo;
 
   if (hasLink) {
+    if (modalLinkLabel) modalLinkLabel.textContent = project.linkLabel || "Buka Aplikasi";
     modalLink.href = project.url;
     modalLink.target = isExternal(project.url) ? "_blank" : "_self";
   }
+
+  if (hasRepo) modalRepo.href = project.repo;
 
   const scrollbar = window.innerWidth - document.documentElement.clientWidth;
   document.body.style.paddingRight = scrollbar > 0 ? `${scrollbar}px` : "";

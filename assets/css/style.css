@@ -714,6 +714,32 @@ main,
   }
 }
 
+/* Marquee teknologi: lebih kecil, arah berlawanan */
+.marquee-tech {
+  border-top: 0;
+  padding: 18px 0;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.marquee-tech .marquee-track {
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+
+.marquee-tech .marquee-group span:not(.star) {
+  font-size: clamp(1rem, 2.3vw, 1.8rem);
+  color: #b7bec9;
+}
+
+.marquee-tech .marquee-group .is-outline {
+  -webkit-text-stroke-color: rgba(174, 186, 255, 0.34);
+}
+
+.marquee-tech .star {
+  font-size: 0.55em;
+  color: var(--faint);
+}
+
 /* ---------- 8. Sections ---------- */
 .section {
   position: relative;
@@ -2092,6 +2118,311 @@ main {
   }
 }
 
+/* ==========================================================================
+   17. Timeline: pendidikan & kejuaraan (selang-seling kiri-kanan)
+   ========================================================================== */
+
+.timeline-section {
+  position: relative;
+  padding-bottom: clamp(40px, 6vw, 80px);
+}
+
+.timeline-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(560px, 70%);
+  height: 420px;
+  background: radial-gradient(closest-side, rgba(174, 186, 255, 0.1), transparent 72%);
+  pointer-events: none;
+}
+
+.timeline-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: clamp(40px, 6vw, 70px);
+  border-top: 1px solid var(--line);
+}
+
+.timeline-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.timeline-sub {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+/* Garis tengah + item bergantian kiri/kanan */
+.timeline-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3vw, 36px);
+  max-width: 1040px;
+  margin: clamp(36px, 5vw, 56px) auto 0;
+  padding: 10px 0 18px;
+  list-style: none;
+}
+
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, var(--line-strong) 6%, var(--line) 72%, transparent);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(56px, 8vw, 104px) minmax(0, 1fr);
+  align-items: start;
+}
+
+.timeline-card {
+  position: relative;
+  grid-column: 1;
+  padding: clamp(18px, 2.4vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(174, 186, 255, 0.05), transparent 55%),
+    rgba(255, 255, 255, 0.014);
+  transition:
+    border-color 0.35s,
+    background 0.35s,
+    transform 0.45s var(--ease);
+}
+
+.timeline-item:nth-child(even) .timeline-card {
+  grid-column: 3;
+}
+
+.timeline-item:hover .timeline-card {
+  border-color: var(--line-strong);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(174, 186, 255, 0.09), transparent 55%),
+    rgba(255, 255, 255, 0.03);
+  transform: translateY(-2px);
+}
+
+.timeline-card::before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  width: clamp(20px, 3vw, 40px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.timeline-item:nth-child(odd) .timeline-card::before {
+  left: 100%;
+}
+
+.timeline-item:nth-child(even) .timeline-card::before {
+  right: 100%;
+  transform: scaleX(-1);
+}
+
+.timeline-node {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 5px var(--bg);
+  transform: translateX(-50%);
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    box-shadow 0.35s;
+}
+
+.timeline-item:hover .timeline-node {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 0 20px 4px rgba(174, 186, 255, 0.45);
+}
+
+.timeline-item.is-current .timeline-node {
+  border-color: var(--accent);
+  background: var(--accent);
+  animation: timelinePulse 2.8s ease-in-out infinite;
+}
+
+@keyframes timelinePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 5px var(--bg),
+      0 0 0 0 rgba(174, 186, 255, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px var(--bg),
+      0 0 0 8px rgba(174, 186, 255, 0);
+  }
+}
+
+.timeline-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.timeline-tag {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.timeline-tag-edu {
+  border-color: rgba(174, 186, 255, 0.26);
+  background: var(--accent-soft);
+  color: #cdd5ff;
+}
+
+.timeline-tag-award {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+}
+
+.timeline-year {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.timeline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid rgba(174, 186, 255, 0.26);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cdd5ff;
+}
+
+.timeline-badge-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px 1px rgba(174, 186, 255, 0.7);
+}
+
+.timeline-item-title {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  transition: color 0.3s;
+}
+
+.timeline-item:hover .timeline-item-title {
+  color: #fff;
+}
+
+.timeline-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.timeline-place::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.timeline-desc {
+  max-width: 44ch;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+  transition: color 0.3s;
+}
+
+.timeline-item:hover .timeline-desc {
+  color: #b9c0cc;
+}
+
+/* Mobile: garis pindah ke kiri, semua kartu selebar penuh */
+@media (max-width: 760px) {
+  .timeline-list {
+    gap: 16px;
+    padding: 6px 0 10px;
+  }
+
+  .timeline-list::before {
+    left: 8px;
+    transform: none;
+    background: linear-gradient(180deg, transparent, var(--line-strong) 4%, var(--line) 78%, transparent);
+  }
+
+  .timeline-item {
+    display: block;
+    padding-left: 30px;
+  }
+
+  .timeline-card,
+  .timeline-item:nth-child(even) .timeline-card {
+    grid-column: auto;
+  }
+
+  .timeline-card::before,
+  .timeline-item:nth-child(odd) .timeline-card::before,
+  .timeline-item:nth-child(even) .timeline-card::before {
+    display: none;
+  }
+
+  .timeline-node {
+    top: 26px;
+    left: 8px;
+  }
+}
 /* Halaman 404 */
 .error-code {
   margin-top: clamp(36px, 6vw, 64px);

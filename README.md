@@ -39,8 +39,10 @@ Lalu buka `http://localhost:3000`. (`serve.json` mengaktifkan clean URLs; di Ver
 | Apa yang diubah | Di mana |
 | --- | --- |
 | Daftar proyek/aplikasi (judul, deskripsi, tag, URL) | `assets/data/projects.json` |
+| Repositori GitHub yang ikut tampil | `GITHUB_USER` & `GITHUB_REPO_LIMIT` di `assets/js/main.js` |
 | Link kontak & sosial | `LINKS` di `assets/js/main.js` |
 | Nama, headline, bio, teks section | `index.html`, `proyek.html`, `tentang.html`, `kontak.html` |
+| Timeline pendidikan & kejuaraan | markup di `tentang.html` (cari komentar "Timeline:") |
 | Warna, font, radius, jarak | blok `:root` di `assets/css/style.css` |
 | Bentuk/animasi objek 3D | `assets/js/scene.js` |
 
@@ -101,6 +103,8 @@ vercel
 ## Fitur dinamis
 
 - Data proyek dimuat dari `assets/data/projects.json` (tinggal edit JSON, tanpa menyentuh kode).
+- Repositori publik diambil dari GitHub API (`GITHUB_USER` di `main.js`) dan digabung ke daftar proyek dengan filter `GitHub`. Kalau API gagal atau kena rate limit, proyek lokal tetap tampil.
+- Marquee teknologi di beranda diisi otomatis dari tag unik `projects.json`.
 - Filter kategori otomatis dari data, dengan animasi kartu saat hasil berubah.
 - Panel detail proyek (drawer) dengan dukungan keyboard, `Esc`, dan focus trap.
 - Headline berganti kata, angka statistik berjalan, jam WIB live di hero.
