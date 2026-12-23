@@ -57,7 +57,7 @@
     <section class="container page-body" aria-label="Daftar proyek">
       <div class="project-toolbar">
         <div class="filter-chips" id="project-filters" role="group" aria-label="Filter proyek"></div>
-        <span class="project-count" aria-live="polite"><strong id="project-count">05</strong> proyek</span>
+        <span class="project-count" aria-live="polite"><strong id="project-count">00</strong> proyek</span>
       </div>
 
       <div class="project-grid" id="project-grid"></div>
@@ -80,6 +80,11 @@
       <h2 class="modal-title" id="modal-title"></h2>
       <p class="modal-desc" id="modal-desc"></p>
       <ul class="chips modal-tags" id="modal-tags"></ul>
+      <div class="modal-langs" id="modal-langs" hidden>
+        <span class="modal-langs-title">Komposisi bahasa</span>
+        <span class="modal-langs-bar" id="modal-langs-bar" aria-hidden="true"></span>
+        <ul class="modal-langs-legend" id="modal-langs-legend"></ul>
+      </div>
       <div class="modal-actions">
         <a class="btn btn-primary" id="modal-link" target="_blank" rel="noopener noreferrer" hidden><span id="modal-link-label">Buka Aplikasi</span> <span aria-hidden="true">&nearr;</span></a>
         <a class="btn btn-ghost btn-sm" id="modal-repo" target="_blank" rel="noopener noreferrer" hidden>Kode Sumber <span aria-hidden="true">&nearr;</span></a>

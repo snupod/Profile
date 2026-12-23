@@ -17,7 +17,11 @@ const LINKS = [
 
 // Repositori GitHub yang ikut ditampilkan di halaman Proyek.
 const GITHUB_USER = "snupod";
-const GITHUB_REPO_LIMIT = 6;
+// Infinity = tampilkan semua repo publik (API mengembalikan maks. 100 per halaman).
+const GITHUB_REPO_LIMIT = Infinity;
+// Hasil GitHub disimpan sebentar di browser supaya rate limit tidak cepat habis.
+const GITHUB_CACHE_KEY = `snupod:github:${GITHUB_USER}:v2`;
+const GITHUB_CACHE_TTL = 60 * 60 * 1000; // 1 jam
 
 /* ==========================================================================
    Referensi DOM
@@ -36,6 +40,9 @@ const modalMeta = document.getElementById("modal-meta");
 const modalTitle = document.getElementById("modal-title");
 const modalDesc = document.getElementById("modal-desc");
 const modalTags = document.getElementById("modal-tags");
+const modalLangs = document.getElementById("modal-langs");
+const modalLangsBar = document.getElementById("modal-langs-bar");
+const modalLangsLegend = document.getElementById("modal-langs-legend");
 const modalLink = document.getElementById("modal-link");
 const modalLinkLabel = document.getElementById("modal-link-label");
 const modalRepo = document.getElementById("modal-repo");
@@ -103,12 +110,12 @@ async function loadProjects() {
 
     const data = await response.json();
 
-    renderTechMarquee(data);
-
     projects = [...data, ...githubProjects].map((project, index) => ({
       ...project,
       number: index + 1,
     }));
+
+    renderTechMarquee(projects);
 
     if (projectGrid) {
       renderFilters();
@@ -132,8 +139,11 @@ async function loadProjects() {
 // Ambil repositori publik dari GitHub API dan ubah ke format proyek.
 // Kalau API gagal (offline / kena rate limit), halaman tetap jalan dengan projects.json.
 async function loadGithubProjects() {
-  // GitHub hanya ditampilkan di halaman Proyek, bukan di beranda.
-  if (!projectGrid) return [];
+  if (!projectGrid && !homeProjects) return [];
+
+  // Pakai cache dulu kalau masih segar.
+  const cached = readGithubCache();
+  if (cached) return cached;
 
   try {
     const response = await fetch(
@@ -143,34 +153,103 @@ async function loadGithubProjects() {
 
     const repos = await response.json();
 
-    return repos
+    const selected = repos
+      // Repo privat tidak boleh tampil / punya tautan.
+      .filter((repo) => !repo.private && repo.visibility !== "private")
       .filter((repo) => !repo.fork && !repo.archived)
-      .slice(0, GITHUB_REPO_LIMIT)
-      .map((repo) => {
-        const year = repo.pushed_at ? String(new Date(repo.pushed_at).getFullYear()) : "";
-        const tags = [...new Set([repo.language, ...(repo.topics || [])].filter(Boolean))].slice(0, 4);
+      // Repo profil (nama = username) hanya berisi README profil, bukan proyek.
+      .filter((repo) => repo.name.toLowerCase() !== GITHUB_USER.toLowerCase())
+      .slice(0, GITHUB_REPO_LIMIT);
 
-        return {
-          id: `github-${repo.name.toLowerCase()}`,
-          title: repo.name,
-          year,
-          category: "GitHub",
-          monogram: repo.name.charAt(0).toUpperCase(),
-          featured: false,
-          description: repo.description || "Repositori publik di GitHub.",
-          details: repo.description
-            ? `${repo.description} Repositori ini terbuka di GitHub${repo.language ? `, dibuat dengan ${repo.language}` : ""}.`
-            : `Repositori publik${repo.language ? ` berisi ${repo.language}` : ""} yang bisa kamu jelajahi langsung di GitHub.`,
-          tags,
-          url: repo.homepage || repo.html_url,
-          linkLabel: repo.homepage ? "Buka Aplikasi" : "Buka Repositori",
-          repo: repo.html_url,
-          source: "github",
-        };
-      });
+    const withLanguages = await Promise.all(
+      selected.map(async (repo) => ({ repo, langs: await fetchRepoLanguages(repo) }))
+    );
+
+    const mapped = withLanguages.map(({ repo, langs }) => {
+      const year = repo.pushed_at ? String(new Date(repo.pushed_at).getFullYear()) : "";
+      const langTags = langs.slice(0, 3).map((lang) => `${lang.name} ${lang.percent}%`);
+      const tags = [...new Set([...langTags, ...(repo.topics || [])])].slice(0, 5);
+      const isPublic = !repo.private;
+
+      return {
+        id: `github-${repo.name.toLowerCase()}`,
+        title: repo.name,
+        year,
+        category: "GitHub",
+        monogram: repo.name.charAt(0).toUpperCase(),
+        featured: false,
+        description: repo.description || "",
+        details: repo.description || "Repositori publik di GitHub.",
+        tags,
+        topics: repo.topics || [],
+        tech: [...new Set([...langs.map((lang) => lang.name), ...(repo.topics || [])])],
+        langs,
+        stars: repo.stargazers_count || 0,
+        url: isPublic ? repo.homepage || repo.html_url : "",
+        linkLabel: repo.homepage ? "Buka Aplikasi" : "Buka Repositori",
+        repo: isPublic ? repo.html_url : "",
+      };
+    });
+
+    writeGithubCache(mapped);
+    return mapped;
   } catch (error) {
     console.warn("Gagal memuat repositori GitHub:", error);
     return [];
+  }
+}
+
+// Rincian bahasa sebuah repo (bytes per bahasa) → persentase.
+async function fetchRepoLanguages(repo) {
+  try {
+    const response = await fetch(repo.languages_url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    const total = Object.values(data).reduce((sum, bytes) => sum + bytes, 0);
+    if (!total) return [];
+
+    const langs = Object.entries(data)
+      .map(([name, bytes]) => ({ name, percent: Math.round((bytes / total) * 100) }))
+      .filter((lang) => lang.percent > 0)
+      .sort((a, b) => b.percent - a.percent);
+
+    // Rapikan pembulatan supaya totalnya tetap 100%.
+    const diff = 100 - langs.reduce((sum, lang) => sum + lang.percent, 0);
+    if (langs.length && diff) langs[0].percent += diff;
+
+    return langs;
+  } catch (error) {
+    console.warn(`Gagal memuat bahasa ${repo.name}:`, error);
+    return [];
+  }
+}
+
+// Cache kecil di localStorage supaya GitHub API tidak dipanggil tiap buka halaman.
+function readGithubCache() {
+  try {
+    const raw = localStorage.getItem(GITHUB_CACHE_KEY);
+    if (!raw) return null;
+
+    const cached = JSON.parse(raw);
+    const stale = !cached || Date.now() - cached.time > GITHUB_CACHE_TTL;
+
+    if (stale || !Array.isArray(cached.projects)) {
+      localStorage.removeItem(GITHUB_CACHE_KEY);
+      return null;
+    }
+
+    return cached.projects;
+  } catch (error) {
+    return null;
+  }
+}
+
+function writeGithubCache(list) {
+  try {
+    localStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify({ time: Date.now(), projects: list }));
+  } catch (error) {
+    // localStorage penuh atau diblokir: abaikan, data tetap tampil.
   }
 }
 
@@ -178,10 +257,13 @@ async function loadGithubProjects() {
 function renderTechMarquee(list) {
   if (!techMarquee) return;
 
-  const techs = [...new Set(list.flatMap((project) => project.tags || []))];
+  const techs = [...new Set(list.flatMap((project) => project.tech || project.tags || []))];
   if (techs.length < 2) return;
 
-  const group = techs
+  // Ulangi daftar kalau masih pendek, supaya marquee tidak bolong di layar lebar.
+  const sequence = techs.length < 12 ? [...techs, ...techs] : techs;
+
+  const group = sequence
     .map(
       (tech, index) =>
         `<span${index % 2 ? ' class="is-outline"' : ""}>${tech}</span><span class="star" aria-hidden="true">&#10022;</span>`
@@ -196,6 +278,11 @@ function renderTechMarquee(list) {
 
 function renderHomeProjects(list) {
   if (!homeProjects) return;
+
+  if (!list.length) {
+    homeProjects.innerHTML = `<p class="project-empty">Belum ada proyek untuk ditampilkan.</p>`;
+    return;
+  }
 
   homeProjects.innerHTML = list
     .map(
@@ -216,6 +303,7 @@ function renderHomeProjects(list) {
               <ul class="project-tags" aria-label="Teknologi yang dipakai">
                 ${(project.tags || []).map((tag) => `<li>${tag}</li>`).join("")}
               </ul>
+              ${languageBarTemplate(project)}
             </div>
 
             <a
@@ -271,13 +359,38 @@ function coverTemplate(project) {
       <span class="cover-orb"></span>
       <span class="cover-ring"></span>
       <span class="cover-mono">${project.monogram || project.title.charAt(0)}</span>
-      <span class="cover-meta">${project.category || "Web Application"}</span>
+      <span class="cover-meta">${project.category || "Web Application"}${project.stars ? ` &middot; &#9733; ${project.stars}` : ""}</span>
     </span>
+  `;
+}
+
+// Bar komposisi bahasa (mirip GitHub) untuk kartu proyek.
+function languageBarTemplate(project) {
+  const all = project.langs || [];
+  const langs = all.slice(0, 5);
+  if (!langs.length) return "";
+
+  const label = all.map((lang) => `${lang.name} ${lang.percent}%`).join(", ");
+  const rest = all.length - langs.length;
+
+  return `
+    <div class="project-langs" aria-label="Komposisi bahasa: ${label}">
+      <span class="project-langs-bar" aria-hidden="true">
+        ${langs.map((lang) => `<span style="width: ${lang.percent}%"></span>`).join("")}
+      </span>
+      <span class="project-langs-label" aria-hidden="true">${rest ? `+${rest} lainnya` : `${all.length} bahasa`}</span>
+    </div>
   `;
 }
 
 function renderProjects(list, animate = false) {
   if (!projectGrid) return;
+
+  if (!list.length) {
+    projectGrid.innerHTML = `<p class="project-empty">Belum ada proyek untuk ditampilkan.</p>`;
+    if (projectCount) projectCount.textContent = "00";
+    return;
+  }
 
   projectGrid.innerHTML = list
     .map((project, index) => {
@@ -301,6 +414,7 @@ function renderProjects(list, animate = false) {
               <ul class="project-tags" aria-label="Teknologi yang dipakai">
                 ${(project.tags || []).map((tag) => `<li>${tag}</li>`).join("")}
               </ul>
+              ${languageBarTemplate(project)}
             </div>
             <button
               type="button"
@@ -414,16 +528,48 @@ function observeReveals(root = document) {
 let lastFocused = null;
 let closeTimer = null;
 
+function renderModalLanguages(langs) {
+  if (!modalLangs || !modalLangsBar || !modalLangsLegend) return;
+
+  if (!langs.length) {
+    modalLangs.hidden = true;
+    return;
+  }
+
+  modalLangs.hidden = false;
+
+  modalLangsBar.innerHTML = langs
+    .map((lang) => `<span style="width: ${lang.percent}%"></span>`)
+    .join("");
+
+  const shown = langs.slice(0, 5);
+  const rest = langs.length - shown.length;
+
+  modalLangsLegend.innerHTML =
+    shown
+      .map(
+        (lang) =>
+          `<li><span class="lang-dot" aria-hidden="true"></span>${lang.name} <em>${lang.percent}%</em></li>`
+      )
+      .join("") + (rest ? `<li class="lang-more">+${rest} lainnya</li>` : "");
+}
+
 function openModal(project) {
   if (!modal) return;
 
   clearTimeout(closeTimer);
   lastFocused = document.activeElement;
 
-  modalMeta.textContent = `${project.category || "Proyek"} · ${project.year || ""}`;
+  modalMeta.textContent = `${project.category || "Proyek"} · ${project.year || ""}${project.stars ? ` · ★ ${project.stars}` : ""}`;
   modalTitle.textContent = project.title;
   modalDesc.textContent = project.details || project.description || "";
-  modalTags.innerHTML = (project.tags || []).map((tag) => `<li>${tag}</li>`).join("");
+
+  // Untuk proyek GitHub, bahasa tampil sebagai bar + legend; tag hanya topics.
+  const tagList = project.langs ? project.topics || [] : project.tags || [];
+  modalTags.innerHTML = tagList.map((tag) => `<li>${tag}</li>`).join("");
+  modalTags.hidden = tagList.length === 0;
+
+  renderModalLanguages(project.langs || []);
   modalMono.textContent = project.monogram || project.title.charAt(0);
 
   const hasLink = Boolean(project.url && project.url !== "#");

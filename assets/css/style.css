@@ -1116,6 +1116,62 @@ main,
   border-color: var(--line-strong);
 }
 
+/* Bar komposisi bahasa (gaya GitHub) */
+.project-langs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.project-langs-bar {
+  display: flex;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.project-langs-bar span {
+  height: 100%;
+  background: var(--accent);
+}
+
+.project-langs-bar span:nth-child(1) {
+  opacity: 0.85;
+}
+
+.project-langs-bar span:nth-child(2) {
+  opacity: 0.55;
+}
+
+.project-langs-bar span:nth-child(3) {
+  opacity: 0.36;
+}
+
+.project-langs-bar span:nth-child(4) {
+  opacity: 0.24;
+}
+
+.project-langs-bar span:nth-child(5) {
+  opacity: 0.14;
+}
+
+.project-langs-label {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.project-desc:empty {
+  display: none;
+}
+
 /* layout kartu unggulan */
 .project-card.is-featured .project-inner {
   display: grid;
@@ -1901,6 +1957,7 @@ body.modal-open {
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 
 .modal-desc {
@@ -1912,6 +1969,114 @@ body.modal-open {
 
 .modal-tags {
   margin-top: 26px;
+}
+
+/* Komposisi bahasa di panel detail */
+.modal-langs {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.modal-langs-title {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.modal-langs-bar {
+  display: flex;
+  height: 6px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.modal-langs-bar span {
+  height: 100%;
+  background: var(--accent);
+}
+
+.modal-langs-bar span:nth-child(1) {
+  opacity: 0.85;
+}
+
+.modal-langs-bar span:nth-child(2) {
+  opacity: 0.55;
+}
+
+.modal-langs-bar span:nth-child(3) {
+  opacity: 0.36;
+}
+
+.modal-langs-bar span:nth-child(4) {
+  opacity: 0.24;
+}
+
+.modal-langs-bar span:nth-child(5) {
+  opacity: 0.14;
+}
+
+.modal-langs-bar span:nth-child(n + 6) {
+  opacity: 0.08;
+}
+
+.modal-langs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.modal-langs-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.modal-langs-legend em {
+  font-style: normal;
+  color: var(--faint);
+}
+
+.lang-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.modal-langs-legend li:nth-child(1) .lang-dot {
+  opacity: 0.85;
+}
+
+.modal-langs-legend li:nth-child(2) .lang-dot {
+  opacity: 0.55;
+}
+
+.modal-langs-legend li:nth-child(3) .lang-dot {
+  opacity: 0.36;
+}
+
+.modal-langs-legend li:nth-child(4) .lang-dot {
+  opacity: 0.24;
+}
+
+.modal-langs-legend li:nth-child(5) .lang-dot {
+  opacity: 0.14;
+}
+
+.lang-more {
+  color: var(--faint);
 }
 
 .modal-actions {
